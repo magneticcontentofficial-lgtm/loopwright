@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo: quote builder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,"Segoe UI",sans-serif;color:#1c2430;background:#f5f7fa}
+.banner{background:#1c2430;color:#fff;padding:10px 20px;font-size:14px}.banner b{color:#f2a33a}
+.wrap{max-width:900px;margin:0 auto;padding:24px}
+nav{display:flex;gap:8px;margin-bottom:18px}
+nav button,.btn{border:1px solid #c9d3dc;background:#fff;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer}
+nav button.on,.btn.pri{background:#0b6e6e;color:#fff;border-color:#0b6e6e}
+.card{background:#fff;border:1px solid #e2e8ee;border-radius:12px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:13px;color:#5b6777;margin-bottom:3px}
+input,select{width:100%;padding:8px;border:1px solid #c9d3dc;border-radius:6px;font-size:15px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th{font-size:12.5px;text-align:left;color:#5b6777;padding:4px}
+td{padding:4px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.x{border:0;background:none;color:#b3261e;font-size:18px;cursor:pointer}
+.totals{margin-left:auto;width:280px;max-width:100%;margin-top:14px}
+.totals div{display:flex;justify-content:space-between;padding:3px 0}
+.totals .grand{font-weight:700;font-size:19px;border-top:2px solid #1c2430;margin-top:6px;padding-top:8px}
+.err{color:#b3261e;font-size:14px;min-height:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{color:#5b6777}
+@media print{.banner,nav,.actions,.x,#list{display:none!important}body{background:#fff}.card{border:0}}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="banner"><b>Portfolio demo.</b> A small web tool: build a quote, save it, reopen it, print it. Data stays in this browser only (localStorage); nothing is sent anywhere.</div>
+<div class="wrap">
+<nav><button id="tabNew" class="on">Quote</button><button id="tabList">Saved quotes (<span id="count">0</span>)</button></nav>
+
+<div id="editor">
+  <div class="card">
+    <div class="row2">
+      <div><label for="client">Client</label><input id="client" maxlength="80"></div>
+      <div><label for="title">Project</label><input id="title" maxlength="80"></div>
+      <div><label for="cur">Currency</label><select id="cur"><option>USD</option><option>EUR</option><option>GBP</option><option>TRY</option></select></div>
+      <div><label for="tax">Tax %</label><input id="tax" type="number" min="0" max="100" step="0.1" value="0"></div>
+      <div><label for="disc">Discount %</label><input id="disc" type="number" min="0" max="100" step="0.1" value="0"></div>
+      <div><label for="valid">Valid until</label><input id="valid" type="date"></div>
+    </div>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>Item</th><th style="width:90px">Qty</th><th style="width:120px">Unit price</th><th class="num" style="width:110px">Line total</th><th style="width:30px"></th></tr></thead>
+      <tbody id="items"></tbody>
+    </table>
+    <button class="btn" id="add" style="margin-top:10px">+ Add item</button>
+    <div class="totals">
+      <div><span>Subtotal</span><span id="sub"></span></div>
+      <div><span>Discount</span><span id="dsc"></span></div>
+      <div><span>Tax</span><span id="tx"></span></div>
+      <div class="grand"><span>Total</span><span id="tot"></span></div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="actions">
+      <button class="btn pri" id="save">Save quote</button>
+      <button class="btn" id="print">Print / PDF</button>
+      <button class="btn" id="reset">New quote</button>
+    </div>
+  </div>
+</div>
+
+<div id="list" class="card" hidden></div>
+</div>
+
+<script>
+const KEY="demo_quotes_v1";
+const $=id=>document.getElementById(id);
+let state=blank();
+function blank(){return {id:null,client:"",title:"",cur:"USD",tax:0,disc:0,valid:"",items:[{name:"",qty:1,price:0}]};}
+// Money is computed in integer cents to avoid floating-point drift.
+const cents=v=>Math.round((Number(v)||0)*100);
+function calc(q){
+  const sub=q.items.reduce((s,i)=>s+Math.round((Number(i.qty)||0)*cents(i.price)),0);
+  const dsc=Math.round(sub*(Number(q.disc)||0)/100);
+  const tx=Math.round((sub-dsc)*(Number(q.tax)||0)/100);
+  return {sub,dsc,tx,tot:sub-dsc+tx};
+}
+const money=(c,cur)=>new Intl.NumberFormat("en",{style:"currency",currency:cur}).format(c/100);
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
+function store(list){try{localStorage.setItem(KEY,JSON.stringify(list));return true;}catch{return false;}}
+
+function renderItems(){
+  const tb=$("items"); tb.textContent="";
+  state.items.forEach((it,i)=>{
+    const tr=document.createElement("tr");
+    const mk=(type,val,key,attrs={})=>{const td=document.createElement("td");const inp=document.createElement("input");inp.type=type;inp.value=val;Object.assign(inp,attrs);
+      inp.oninput=()=>{state.items[i][key]=type==="number"?inp.value:inp.value;totals();tr.querySelector(".lt").textContent=money(Math.round((Number(state.items[i].qty)||0)*cents(state.items[i].price)),state.cur);};td.appendChild(inp);return td;};
+    tr.appendChild(mk("text",it.name,"name",{maxLength:120,placeholder:"Description"}));
+    tr.appendChild(mk("number",it.qty,"qty",{min:0,step:"any"}));
+    tr.appendChild(mk("number",it.price,"price",{min:0,step:"0.01"}));
+    const lt=document.createElement("td");lt.className="num lt";lt.textContent=money(Math.round((Number(it.qty)||0)*cents(it.price)),state.cur);tr.appendChild(lt);
+    const xd=document.createElement("td");const x=document.createElement("button");x.className="x";x.textContent="×";x.title="Remove";x.onclick=()=>{state.items.splice(i,1);if(!state.items.length)state.items.push({name:"",qty:1,price:0});renderItems();totals();};xd.appendChild(x);tr.appendChild(xd);
+    tb.appendChild(tr);
+  });
+}
+function totals(){const t=calc(state);$("sub").textContent=money(t.sub,state.cur);$("dsc").textContent="− "+money(t.dsc,state.cur);$("tx").textContent=money(t.tx,state.cur);$("tot").textContent=money(t.tot,state.cur);}
+function fill(){for(const k of ["client","title","cur","tax","disc","valid"])$(k).value=state[k];renderItems();totals();$("err").textContent="";}
+for(const k of ["client","title","cur","tax","disc","valid"])$(k).oninput=()=>{state[k]=$(k).value;if(k==="cur")renderItems();totals();};
+function validate(q){
+  if(!q.client.trim())return "Client name is required.";
+  const items=q.items.filter(i=>i.name.trim());
+  if(!items.length)return "Add at least one item with a description.";
+  for(const i of items){if(!(Number(i.qty)>0))return `Quantity for "${i.name}" must be greater than 0.`;if(!(Number(i.price)>=0)||i.price==="")return `Price for "${i.name}" is not valid.`;}
+  for(const k of ["tax","disc"]){const v=Number(q[k]);if(!(v>=0&&v<=100))return (k==="tax"?"Tax":"Discount")+" must be between 0 and 100.";}
+  return "";
+}
+$("add").onclick=()=>{state.items.push({name:"",qty:1,price:0});renderItems();};
+$("save").onclick=()=>{
+  const e=validate(state);$("err").textContent=e;if(e)return;
+  const list=load();const q=JSON.parse(JSON.stringify(state));q.items=q.items.filter(i=>i.name.trim());q.saved=new Date().toISOString();
+  if(q.id){const ix=list.findIndex(x=>x.id===q.id);if(ix>=0)list[ix]=q;else list.push(q);}else{q.id="Q-"+String(Date.now()).slice(-6);list.push(q);}
+  if(!store(list)){$("err").textContent="Could not save: this browser is blocking local storage for this page.";return;}
+  state=q;fill();count();$("err").style.color="#0b6e6e";$("err").textContent="Saved as "+q.id+".";setTimeout(()=>{$("err").style.color="";},0);
+};
+$("print").onclick=()=>window.print();
+$("reset").onclick=()=>{state=blank();fill();};
+function count(){$("count").textContent=load().length;}
+function show(list){$("editor").hidden=list;$("list").hidden=!list;$("tabNew").classList.toggle("on",!list);$("tabList").classList.toggle("on",list);if(list)renderList();}
+$("tabNew").onclick=()=>show(false);$("tabList").onclick=()=>show(true);
+function renderList(){
+  const box=$("list");box.textContent="";const list=load();
+  if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="No saved quotes yet.";box.appendChild(p);return;}
+  const t=document.createElement("table");t.innerHTML="<thead><tr><th>No.</th><th>Client</th><th>Project</th><th class='num'>Total</th><th></th></tr></thead>";
+  const tb=document.createElement("tbody");
+  list.slice().reverse().forEach(q=>{
+    const tr=document.createElement("tr");
+    [q.id,q.client,q.title].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+    const tot=document.createElement("td");tot.className="num";tot.textContent=money(calc(q).tot,q.cur);tr.appendChild(tot);
+    const act=document.createElement("td");act.className="num";
+    const o=document.createElement("button");o.className="btn";o.textContent="Open";o.onclick=()=>{state=JSON.parse(JSON.stringify(q));fill();show(false);};
+    const d=document.createElement("button");d.className="x";d.textContent="×";d.title="Delete";d.onclick=()=>{if(confirm("Delete quote "+q.id+"?")){store(load().filter(x=>x.id!==q.id));count();renderList();}};
+    act.append(o,d);tr.appendChild(act);tb.appendChild(tr);
+  });
+  t.appendChild(tb);box.appendChild(t);
+}
+fill();count();
+window.__demo={calc,validate}; // exposed for automated checks
+</script>
+</body>
+</html>

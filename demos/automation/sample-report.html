@@ -1,0 +1,74 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Demo: invoice reminder automation output</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:24px;color:#1c2430}pre{background:#f5f7fa;border:1px solid #e2e8ee;border-radius:8px;padding:14px;white-space:pre-wrap}.b{background:#1c2430;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px}</style><p class=b>Portfolio demo. Sample data, fictional clients. This is the actual output of the script for the sample invoice file, run with today set to 2026-11-29. <a style="color:#f2a33a" href="run.js">Source</a> · <a style="color:#f2a33a" href="invoices.csv">Input file</a></p><h2>Report</h2><pre># Invoice follow-up report — 2026-11-29
+
+Rows read: 10 · Reminders drafted: 5 · Skipped: 2 · Rows with errors: 3
+
+Total overdue: 1580.50 USD, 2300.00 EUR
+
+| Invoice | Client | Amount | Due | Days overdue | Stage | Next follow-up |
+|---|---|---|---|---|---|---|
+| INV-1005 | Lumen Coffee Co. | 150.00 USD | 2026-09-30 | 60 | 4 — Final | 2026-12-06 |
+| INV-1004 | Northgate Fitness | 980.00 USD | 2026-10-28 | 32 | 3 — Firm | 2026-12-09 |
+| INV-1003 | Olive &amp; Thread, Ltd. | 2300.00 EUR | 2026-11-12 | 17 | 2 — Reminder | 2026-12-06 |
+| INV-1002 | Kestrel Outdoor | 450.50 USD | 2026-11-25 | 4 | 1 — Nudge | 2026-12-06 |
+| INV-1001 | Bright Path Studio | 1200.00 USD | 2026-12-01 | -2 | 0 — Heads-up | 2026-12-03 |
+
+## Needs your attention
+
+These rows were not processed. Nothing was guessed.
+
+- Line 9 (INV-1008): missing amount
+- Line 10 (INV-1009): invalid due_date "2026-13-45" (expected YYYY-MM-DD)
+- Line 11 (INV-1002): duplicate invoice INV-1002
+
+Drafts are in `reminders/`. They are drafts only; nothing was sent.
+</pre><h2>Reminder drafts</h2><h3>INV-1001.txt</h3><pre>Subject: Invoice INV-1001 — 1200.00 USD
+To: Dana (Bright Path Studio)
+
+Hi Dana,
+
+A quick heads-up that invoice INV-1001 for 1200.00 USD is due on 2026-12-01.
+
+Payment details are on the invoice. Let me know if you need anything from me to process it.
+
+Thanks,
+</pre><h3>INV-1002.txt</h3><pre>Subject: Invoice INV-1002 — 450.50 USD
+To: Marco (Kestrel Outdoor)
+
+Hi Marco,
+
+Invoice INV-1002 for 450.50 USD was due on 2026-11-25 and I don't see the payment yet. It may simply have been missed.
+
+Could you let me know when it will be paid? Payment details are on the invoice.
+
+Thanks,
+</pre><h3>INV-1003.txt</h3><pre>Subject: Invoice INV-1003 — 2300.00 EUR
+To: Priya (Olive &amp; Thread, Ltd.)
+
+Hi Priya,
+
+Invoice INV-1003 for 2300.00 EUR is now 17 days overdue (due 2026-11-12).
+
+Please arrange payment by 2026-12-04, or reply with the date it will be paid.
+
+Thanks,
+</pre><h3>INV-1004.txt</h3><pre>Subject: Invoice INV-1004 — 980.00 USD
+To: Sam (Northgate Fitness)
+
+Dear Sam,
+
+Invoice INV-1004 for 980.00 USD is 32 days overdue (due 2026-10-28).
+
+Please pay by 2026-12-04. If there is a problem with the invoice, tell me now so we can resolve it.
+
+Regards,
+</pre><h3>INV-1005.txt</h3><pre>Subject: Invoice INV-1005 — 150.00 USD
+To: Ines (Lumen Coffee Co.)
+
+Dear Ines,
+
+This is a final notice for invoice INV-1005 for 150.00 USD, 60 days overdue (due 2026-09-30).
+
+Please pay in full by 2026-12-04. If I don't hear from you by then, I will decide on next steps.
+
+Regards,
+</pre></html>

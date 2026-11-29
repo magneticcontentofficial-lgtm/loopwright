@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loopwright — AI chatbots, automations and web tools at a fixed price</title>
+<meta name="description" content="A website AI assistant, a workflow automation or a small web tool, built for a fixed price and delivered in days with a test report.">
+<style>
+:root{--bg:#0e1116;--card:#161b22;--line:#262d37;--text:#e8ecf1;--mute:#98a3b3;--acc:#f2a33a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{font-weight:700;letter-spacing:.3px}.logo span{color:var(--acc)}
+a{color:inherit}
+.btn{display:inline-block;background:var(--acc);color:#1a1205;font-weight:650;padding:13px 22px;border-radius:8px;text-decoration:none}
+.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
+.hero{padding:72px 0 56px;max-width:760px}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:0 0 20px;letter-spacing:-1px}
+h2{font-size:30px;margin:0 0 8px;letter-spacing:-.4px}
+.lead{font-size:20px;color:var(--mute);margin:0 0 30px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.sub{color:var(--mute);margin:0 0 28px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--mute);font-size:15.5px}
+.step{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:1.2px;text-transform:uppercase}
+.price{font-size:32px;font-weight:700;margin:8px 0}
+.price small{font-size:15px;color:var(--mute);font-weight:400}
+ul{padding-left:18px;margin:10px 0 18px;color:var(--mute);font-size:15.5px}
+.feat{border-color:var(--acc)}
+footer{padding:36px 0 60px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">Loop<span>wright</span></div>
+  <a class="btn ghost" href="#pricing">Pricing</a>
+</header>
+
+<div class="hero">
+  <h1>AI that does one job for your business. Built in days, for a fixed price.</h1>
+  <p class="lead">A website assistant that answers from your own content. An automation for the task you repeat every week. A small web tool your team actually uses. You get a fixed price, a delivery date, and a test report that shows it working on your real cases.</p>
+  <div class="cta">
+    <a class="btn" href="#contact">Tell us the job</a>
+    <a class="btn ghost" href="#how">How it works</a>
+  </div>
+</div>
+
+<section id="how">
+  <h2>How it works</h2>
+  <p class="sub">The same four steps on every project.</p>
+  <div class="grid">
+    <div class="card"><div class="step">1 · Scope</div><h3>Written acceptance criteria</h3><p>We agree in writing what "done" means before any work starts. The price and date do not move.</p></div>
+    <div class="card"><div class="step">2 · Build</div><h3>Fast, with AI agents</h3><p>We build with AI coding agents, which is why delivery takes days instead of weeks.</p></div>
+    <div class="card"><div class="step">3 · Test</div><h3>Checked against your cases</h3><p>A separate review pass runs the work against your real examples. What fails goes back to build.</p></div>
+    <div class="card"><div class="step">4 · Hand over</div><h3>Yours to keep</h3><p>Source code, accounts in your name, a plain-language guide, and 14 days of fixes.</p></div>
+  </div>
+</section>
+
+<section id="demos">
+  <h2>Try the demos</h2>
+  <p class="sub">Working examples, one per service. They use sample data and a fictional business.</p>
+  <div class="grid">
+    <div class="card"><h3>Website assistant</h3><p>Ask a fictional dental clinic about hours, prices or booking. Then ask something it can't know.</p><p style="margin-top:14px"><a class="btn ghost" href="demos/assistant/">Open demo</a></p></div>
+    <div class="card"><h3>Invoice reminders</h3><p>An invoice export goes in; staged reminder drafts and a summary report come out. Bad rows are flagged, not guessed.</p><p style="margin-top:14px"><a class="btn ghost" href="demos/automation/sample-report.html">See the output</a></p></div>
+    <div class="card"><h3>Quote builder</h3><p>A small web tool: line items, discount, tax, save and print. Your data stays in your browser.</p><p style="margin-top:14px"><a class="btn ghost" href="demos/webtool/">Open demo</a></p></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Pricing</h2>
+  <p class="sub">Fixed scope, fixed price. Anything extra is quoted before it starts.</p>
+  <div class="grid">
+    <div class="card feat"><h3>Website AI assistant</h3><div class="price">$600 <small>· 5 days</small></div><ul><li>Answers from up to 50 of your pages or documents</li><li>Cites its source; says when it doesn't know</li><li>Captures leads to your inbox or sheet</li><li>Test report on 30 real questions</li></ul><a class="btn" href="#contact">Start</a></div>
+    <div class="card"><h3>Workflow automation</h3><div class="price">$400 <small>· 4 days</small></div><ul><li>One process, up to 5 steps and 3 apps</li><li>Alerts you when something fails</li><li>Tested on 10 past cases</li></ul><a class="btn ghost" href="#contact">Start</a></div>
+    <div class="card"><h3>Small web tool or MVP</h3><div class="price">$900 <small>· 7 days</small></div><ul><li>Up to 5 screens, works on mobile</li><li>One data source, login if needed</li><li>Deployed under your own account</li></ul><a class="btn ghost" href="#contact">Start</a></div>
+    <div class="card"><h3>Care plan</h3><div class="price">$150 <small>/ month</small></div><ul><li>Up to 3 hours of changes</li><li>Monitoring</li><li>Updates when connected services change</li></ul><a class="btn ghost" href="#contact">Ask</a></div>
+  </div>
+  <p class="sub" style="margin-top:22px">Third-party costs such as AI provider usage or paid app plans are billed to you directly by those providers and are not included.</p>
+</section>
+
+<section id="contact">
+  <h2>Tell us the job</h2>
+  <p class="sub">Describe the task you'd most like off your plate. You'll get written scope, a price and a date.</p>
+  <!-- TODO before launch: replace with the real business email / form endpoint -->
+  <a class="btn" href="mailto:CONTACT_EMAIL_TODO?subject=Project%20enquiry">Email us</a>
+</section>
+
+<footer>© 2026 Loopwright.</footer>
+</div>
+</body>
+</html>

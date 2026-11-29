@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo: website assistant — Harbor Street Dental (fictional)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 system-ui,"Segoe UI",sans-serif;color:#1c2430;background:#f5f7fa}
+.banner{background:#1c2430;color:#fff;padding:10px 20px;font-size:14px}
+.banner b{color:#f2a33a}
+main{max-width:760px;margin:0 auto;padding:48px 24px 140px}
+h1{font-size:38px;line-height:1.15;margin:0 0 12px}
+.muted{color:#5b6777}
+#fab{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;border:0;background:#0b6e6e;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#panel{position:fixed;right:22px;bottom:92px;width:370px;max-width:calc(100vw - 24px);height:520px;max-height:calc(100vh - 110px);background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:none;flex-direction:column;overflow:hidden}
+#panel.open{display:flex}
+.head{background:#0b6e6e;color:#fff;padding:14px 16px;font-weight:600}
+.head small{display:block;font-weight:400;opacity:.85;font-size:12.5px}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;font-size:14.5px;line-height:1.45}
+.bot{background:#eef2f5;align-self:flex-start}
+.user{background:#0b6e6e;color:#fff;align-self:flex-end}
+.src{display:block;margin-top:6px;font-size:12px;color:#0b6e6e}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.chips button{border:1px solid #c9d3dc;background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;cursor:pointer}
+form{display:flex;border-top:1px solid #e2e8ee}
+form input{flex:1;border:0;padding:13px;font-size:14.5px;outline:none}
+form button{border:0;background:none;color:#0b6e6e;font-weight:700;padding:0 16px;cursor:pointer}
+.lead input{display:block;width:100%;margin:6px 0;padding:7px;border:1px solid #c9d3dc;border-radius:6px;font-size:14px}
+.lead button{background:#0b6e6e;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="banner"><b>Portfolio demo.</b> Harbor Street Dental is a fictional business. This demo runs in retrieval-only mode in your browser: it finds and quotes the best-matching passage. The production version sends the same retrieved passages to an AI model to write a natural answer.</div>
+<main>
+  <h1>Harbor Street Dental</h1>
+  <p class="muted">Family dentistry. Open the chat in the corner and ask about hours, prices, insurance, emergencies or booking. Then ask something the site doesn't cover and see what it does.</p>
+</main>
+
+<button id="fab" aria-label="Open chat">💬</button>
+<div id="panel" role="dialog" aria-label="Chat">
+  <div class="head">Ask Harbor Street Dental<small>Answers come only from this clinic's own pages</small></div>
+  <div id="log"></div>
+  <div class="chips" id="chips"></div>
+  <form id="f"><input id="q" placeholder="Type your question…" autocomplete="off"><button>Send</button></form>
+</div>
+
+<script>
+// Knowledge base: in a real project this is built from the client's pages and documents.
+const KB = [
+ {title:"Opening hours", url:"/hours", text:"We are open Monday to Friday from 8:00 to 18:00 and Saturday from 9:00 to 13:00. We are closed on Sundays and public holidays."},
+ {title:"Location and parking", url:"/contact", text:"The clinic is at 14 Harbor Street, second floor. Free parking for patients is available behind the building. The entrance has a lift and is wheelchair accessible."},
+ {title:"Prices", url:"/prices", text:"A routine check-up costs $60. A check-up with cleaning costs $110. A white filling starts at $140. Teeth whitening costs $290. We give a written quote before any treatment over $200."},
+ {title:"Insurance and payment", url:"/insurance", text:"We accept most major dental insurance plans and bill the insurer directly. We also accept cash and all major cards. Interest-free payment plans over 6 months are available for treatments above $500."},
+ {title:"Emergencies", url:"/emergency", text:"For a dental emergency such as severe toothache, a knocked-out tooth or swelling, call 555-0142. We keep same-day emergency appointments on weekdays. Outside opening hours the phone message gives the on-call dentist's number."},
+ {title:"Booking and cancellation", url:"/booking", text:"You can book an appointment online or by phone. New patients should arrive 10 minutes early. Please cancel or reschedule at least 24 hours ahead; late cancellations are charged a $25 fee."},
+ {title:"Children", url:"/children", text:"We see children from age 2. A child's first visit is free and takes about 20 minutes. We recommend a check-up every six months for kids."},
+ {title:"Services", url:"/services", text:"Our services include check-ups, cleaning, fillings, root canal treatment, crowns, extractions, teeth whitening and clear aligners. We do not offer dental implants; we refer implant patients to a specialist."}
+];
+const STOP = new Set("a an the is are was were do does did i you we they it to of in on at for and or with my your our can how what when where which who much many be have has there any me from by as that this about need want get".split(" "));
+const SYN = {cost:"prices",price:"prices",pay:"payment",kid:"children",kids:"children",child:"children",open:"hours",close:"hours",closed:"hours",time:"hours",park:"parking",appointment:"booking",book:"booking",cancel:"cancellation",urgent:"emergency",pain:"toothache",hurts:"toothache",address:"location",located:"location",whiten:"whitening",insurer:"insurance",insured:"insurance"};
+const tok = s => s.toLowerCase().replace(/[^a-z0-9$ ]/g," ").split(/\s+/).filter(w=>w&&!STOP.has(w)).flatMap(w=>{
+  const base = w.replace(/(ies)$/,"y").replace(/s$/,""); const out=[base]; if(SYN[w]) out.push(SYN[w].replace(/s$/,"")); else if(SYN[base]) out.push(SYN[base].replace(/s$/,"")); return out;});
+const docs = KB.map(d=>({d, tf: tok(d.title+" "+d.title+" "+d.text).reduce((m,w)=>(m[w]=(m[w]||0)+1,m),{})}));
+const df = {}; docs.forEach(x=>Object.keys(x.tf).forEach(w=>df[w]=(df[w]||0)+1));
+function search(q){
+  const words=[...new Set(tok(q))]; if(!words.length) return null;
+  let best=null;
+  for(const x of docs){
+    let s=0, hit=0;
+    for(const w of words){ if(x.tf[w]){ hit++; s += (1+Math.log(x.tf[w])) * Math.log(1+KB.length/df[w]); } }
+    if(!best||s>best.score) best={score:s, hit, doc:x.d, words:words.length};
+  }
+  // Confidence gate: refuse rather than guess.
+  return (best.score>=1.5 && best.hit>=1) ? best : null;
+}
+function bestSentences(doc,q){
+  const words=new Set(tok(q));
+  const sents=doc.text.match(/[^.]+\./g)||[doc.text];
+  const scored=sents.map((s,i)=>({s:s.trim(),i,n:tok(s).filter(w=>words.has(w)).length}));
+  const top=scored.filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,2).sort((a,b)=>a.i-b.i);
+  return (top.length?top:scored.slice(0,2)).map(x=>x.s).join(" ");
+}
+const log=document.getElementById("log");
+function add(cls,text,src){
+  const el=document.createElement("div"); el.className="msg "+cls; el.textContent=text;
+  if(src){const a=document.createElement("span");a.className="src";a.textContent="Source: "+src.title+" ("+src.url+")";el.appendChild(a);}
+  log.appendChild(el); log.scrollTop=log.scrollHeight; return el;
+}
+function leadForm(){
+  const el=document.createElement("div"); el.className="msg bot lead";
+  el.innerHTML='<input placeholder="Your name" id="ln"><input placeholder="Email" id="le" type="email"><button type="button">Ask the team</button>';
+  el.querySelector("button").onclick=()=>{
+    const n=el.querySelector("#ln").value.trim(), e=el.querySelector("#le").value.trim();
+    if(!n||!/^\S+@\S+\.\S+$/.test(e)){alert("Please enter a name and a valid email.");return;}
+    el.textContent="Thanks, "+n+". In the live version this is sent to the clinic's inbox. (Demo: nothing was sent or stored.)";
+  };
+  log.appendChild(el); log.scrollTop=log.scrollHeight;
+}
+function ask(q){
+  add("user",q);
+  const r=search(q);
+  if(r) add("bot",bestSentences(r.doc,q),r.doc);
+  else { add("bot","I don't have that in the clinic's information, so I won't guess. Leave your details and the team will answer you directly."); leadForm(); }
+}
+document.getElementById("f").onsubmit=e=>{e.preventDefault();const i=document.getElementById("q");const v=i.value.trim();if(v){ask(v);i.value="";}};
+document.getElementById("fab").onclick=()=>document.getElementById("panel").classList.toggle("open");
+["What are your opening hours?","How much is a cleaning?","Do you take insurance?","Do you do implants?","Can I bring my dog?"].forEach(t=>{
+  const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>ask(t);document.getElementById("chips").appendChild(b);});
+add("bot","Hi! Ask me about hours, prices, insurance, emergencies or booking.");
+window.__demo={search,ask}; // exposed for automated checks
+</script>
+</body>
+</html>
