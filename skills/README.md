@@ -34,12 +34,15 @@ or into `.claude/skills/` inside one project to use them only there. Start a new
 
 These are generic on purpose. They get much better when they know your business: edit the `SKILL.md` and add your rates, your report template, your tone, a past example. It is plain text.
 
-## Want one built for your process?
+## Want something built for your business?
 
-We build custom skills from the way your team already works, test them on your real past cases, and set up scheduled loops that run them for you.
+We build AI assistants, workflow automations and small web tools for a fixed price, tested on your real cases before handover.
 
-- Single custom skill — $300 fixed
-- AI Ops Install (5 custom skills, one scheduled loop, handover) — $1,500 fixed
+- Workflow automation — $400, 4 days
+- Website AI assistant — $600, 5 days
+- Small web tool or MVP — $900, 7 days
+
+Site and demos: https://magneticcontentofficial-lgtm.github.io/loopwright/
 
 Contact: magneticcontentofficial@gmail.com
 
