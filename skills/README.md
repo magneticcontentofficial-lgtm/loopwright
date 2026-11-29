@@ -41,7 +41,7 @@ We build custom skills from the way your team already works, test them on your r
 - Single custom skill — $300 fixed
 - AI Ops Install (5 custom skills, one scheduled loop, handover) — $1,500 fixed
 
-Contact: CONTACT_EMAIL_TODO
+Contact: magneticcontentofficial@gmail.com
 
 ## License
 
