@@ -1,0 +1,24 @@
+{
+  "firm": { "name": "Calder & Finch Bookkeeping", "period": "November 2026", "period_code": "2026-11", "max_reminders": 3 },
+  "clients": [
+    { "name": "Northgate Bakery", "contact": "Priya", "email": "priya@northgate-bakery.example", "due_date": "2026-12-05", "reminders_sent": 2,
+      "documents": [
+        { "name": "Bank statement (checking)", "received_on": "2026-12-02" },
+        { "name": "Credit card statement", "received_on": null },
+        { "name": "Payroll summary", "received_on": null },
+        { "name": "Sales tax report", "received_on": "2026-12-02" } ] },
+    { "name": "Halden Landscaping", "contact": "Marcus", "email": "marcus@halden-landscaping.example", "due_date": "2026-12-09", "reminders_sent": 1,
+      "documents": [
+        { "name": "Bank statement (checking)", "received_on": null },
+        { "name": "Receipts over $75", "received_on": null },
+        { "name": "Loan statement", "received_on": "2026-12-04" } ] },
+    { "name": "Oak & Iron Furniture", "contact": "Tom", "email": "tom@oakandiron.example", "due_date": "2026-11-30", "reminders_sent": 3,
+      "documents": [
+        { "name": "Bank statement (checking)", "received_on": "2026-11-28" },
+        { "name": "Inventory count", "received_on": null } ] },
+    { "name": "Juniper Yoga Studio", "contact": "Sam", "email": "sam@juniperyoga.example", "due_date": "2026-12-10", "reminders_sent": 1,
+      "documents": [
+        { "name": "Bank statement (checking)", "received_on": "2026-12-03" },
+        { "name": "Merchant processor report", "received_on": "2026-12-03" } ] }
+  ]
+}

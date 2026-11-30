@@ -1,0 +1,30 @@
+{
+  "name": "doc-chaser-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for a bookkeeping firm's month-end document chase: who owes what, draft the reminder, record what arrived.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "bookkeeping",
+    "accounting",
+    "claude"
+  ],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "bin": {
+    "doc-chaser-mcp": "server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
