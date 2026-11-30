@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b6e6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Send documents — Calder &amp; Finch Bookkeeping (demo)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 system-ui,"Segoe UI",sans-serif;color:#1c2430;background:#f5f7fa}
+.banner{background:#1c2430;color:#fff;padding:8px 16px;font-size:13px}.banner b{color:#f2a33a}.banner a{color:#fff}
+header{background:#0b6e6e;color:#fff;padding:18px 16px 16px}
+header small{opacity:.85;font-size:13px;display:block}header h1{margin:2px 0 0;font-size:22px;line-height:1.2}
+main{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+.prog{background:#fff;border:1px solid #dde4ea;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.track{height:10px;background:#e6ebf0;border-radius:6px;overflow:hidden;margin-top:8px}.track i{display:block;height:100%;background:#0b6e6e;width:0;transition:width .3s}
+.item{background:#fff;border:1px solid #dde4ea;border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.item h2{margin:0;font-size:17px}.item p{margin:2px 0 10px;font-size:14px;color:#5b6777}
+.item.done{border-color:#bfe3cd;background:#f3fbf6}
+label.btn{display:block;text-align:center;background:#0b6e6e;color:#fff;border-radius:10px;padding:13px;font-size:16px;font-weight:600;cursor:pointer}
+label.btn.ghost{background:#fff;color:#0b6e6e;border:1px solid #0b6e6e;margin-top:8px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.file{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:8px}.file img{width:46px;height:46px;object-fit:cover;border-radius:6px;border:1px solid #dde4ea}
+.ok{color:#17663a;font-weight:600}.undo{border:0;background:none;color:#5b6777;text-decoration:underline;font-size:13px;margin-left:auto;cursor:pointer}
+#all{display:none;background:#e3f4ea;color:#17663a;border-radius:12px;padding:16px;text-align:center;font-weight:600;margin-bottom:14px}
+.note{font-size:13px;color:#5b6777;margin-top:16px}
+#install{display:none;width:100%;margin-top:12px;border:1px solid #c9d3dc;background:#fff;border-radius:10px;padding:11px;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="banner"><b>Demo</b> — nothing is uploaded; files stay on your device. <a href="../">Back to the firm's view</a></div>
+<header><small>Calder &amp; Finch Bookkeeping · November close</small><h1 id="h">Hi Priya</h1></header>
+<main>
+  <div id="all">All done for November. Thank you — no more reminders this month.</div>
+  <div class="prog"><span id="count"></span><div class="track"><i id="bar"></i></div></div>
+  <div id="list"></div>
+  <button id="install">Add to home screen</button>
+  <p class="note">This is the page a client opens from the reminder email on their phone: take a photo or pick a file, done. No login, no app store. In a real setup the files go straight into your folders or practice software and the reminders stop automatically.</p>
+</main>
+<script>
+const DOCS = [
+  {id:"bank", name:"Bank statement (checking)", hint:"November, all pages", got:true, file:"Received 28 Nov"},
+  {id:"tax", name:"Sales tax report", hint:"November", got:true, file:"Received 28 Nov"},
+  {id:"card", name:"Credit card statement", hint:"November, all pages"},
+  {id:"pay", name:"Payroll summary", hint:"From your payroll provider, November"},
+];
+const $ = id => document.getElementById(id);
+function render(){
+  $("list").innerHTML = DOCS.map(d => d.got
+    ? `<div class="item done"><h2>${d.name}</h2><div class="file">${d.thumb ? `<img src="${d.thumb}" alt="">` : ""}<span class="ok">✓ ${d.file}</span>${d.mine ? `<button class="undo" data-u="${d.id}">remove</button>` : ""}</div></div>`
+    : `<div class="item"><h2>${d.name}</h2><p>${d.hint}</p>
+        <label class="btn">Take a photo<input type="file" accept="image/*" capture="environment" data-f="${d.id}"></label>
+        <label class="btn ghost">Choose a file<input type="file" accept="image/*,application/pdf" data-f="${d.id}"></label></div>`).join("");
+  const n = DOCS.filter(d => d.got).length;
+  const left = DOCS.length - n;
+  $("h").textContent = left ? `Hi Priya — ${left} document${left>1?"s":""} to go for Northgate Bakery` : "Thank you, Priya — Northgate Bakery is complete";
+  $("count").textContent = `${n} of ${DOCS.length} received`;
+  $("bar").style.width = (100 * n / DOCS.length) + "%";
+  $("all").style.display = n === DOCS.length ? "block" : "none";
+}
+document.addEventListener("change", e => {
+  const id = e.target.dataset.f, f = e.target.files && e.target.files[0]; if(!id || !f) return;
+  const d = DOCS.find(x => x.id === id);
+  d.got = true; d.mine = true; d.file = f.name.length > 28 ? f.name.slice(0,25) + "…" : f.name;
+  d.thumb = f.type.startsWith("image/") ? URL.createObjectURL(f) : "";
+  render();
+});
+document.addEventListener("click", e => {
+  const id = e.target.dataset.u; if(!id) return;
+  const d = DOCS.find(x => x.id === id); d.got = false; d.mine = false; d.thumb = ""; render();
+});
+let prompt;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); prompt = e; $("install").style.display = "block"; });
+$("install").onclick = () => { if(prompt){ prompt.prompt(); prompt = null; $("install").style.display = "none"; } };
+if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+render();
+</script>
+</body>
+</html>
