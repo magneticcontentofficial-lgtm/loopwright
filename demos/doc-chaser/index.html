@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo: client document chaser — Calder &amp; Finch Bookkeeping (fictional)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,"Segoe UI",sans-serif;color:#1c2430;background:#f5f7fa}
+.banner{background:#1c2430;color:#fff;padding:10px 20px;font-size:14px}.banner b{color:#f2a33a}.banner a{color:#fff}
+.wrap{max-width:1040px;margin:0 auto;padding:24px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px}h2{font-size:19px;margin:0 0 10px}
+.muted{color:#5b6777}.small{font-size:13.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{background:#fff;border:1px solid #dde4ea;border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1}.stat span{font-size:13px;color:#5b6777}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.btn{border:1px solid #c9d3dc;background:#fff;border-radius:8px;padding:9px 15px;font-size:15px;cursor:pointer}
+.btn.pri{background:#0b6e6e;color:#fff;border-color:#0b6e6e}.btn:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+.card{background:#fff;border:1px solid #dde4ea;border-radius:12px;padding:16px}
+.client{border-top:1px solid #e6ebf0;padding:12px 0}.client:first-of-type{border-top:0}
+.client header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.client h3{margin:0;font-size:16px}
+.tag{font-size:12px;border-radius:20px;padding:2px 9px;white-space:nowrap}
+.ok{background:#e3f4ea;color:#17663a}.late{background:#fde8e4;color:#a1301c}.due{background:#fff3d6;color:#7a5a05}
+ul.docs{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}
+ul.docs li{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;align-items:center}
+.got{color:#17663a}.miss{color:#a1301c}
+.link{border:0;background:none;color:#0b6e6e;cursor:pointer;font-size:13px;text-decoration:underline;padding:0}
+.mail{border:1px solid #dde4ea;border-radius:10px;padding:12px;margin-bottom:10px;background:#fbfcfd}
+.mail .h{font-size:13px;color:#5b6777;margin-bottom:6px}.mail pre{margin:0;white-space:pre-wrap;font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+#log{font:13px/1.6 ui-monospace,Consolas,monospace;color:#3a4756;max-height:190px;overflow:auto;margin:0;padding-left:18px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="banner"><b>Demo</b> — fictional firm and fictional clients. Nothing here is sent or stored; it runs in your browser. Built by <a href="../../">Loopwright</a>.</div>
+<div class="wrap">
+  <div class="muted small">Calder &amp; Finch Bookkeeping · month-end close, November</div>
+  <h1>Client document chaser</h1>
+  <p class="muted">Each month the system knows what every client owes you, asks only for what is still missing, files what arrives, and tells you who needs a human nudge.</p>
+
+  <div class="stats">
+    <div class="stat"><b id="sClients">0</b><span>clients this month</span></div>
+    <div class="stat"><b id="sMissing">0</b><span>documents still missing</span></div>
+    <div class="stat"><b id="sDone">0</b><span>clients complete</span></div>
+    <div class="stat"><b id="sEsc">0</b><span>need a personal follow-up</span></div>
+  </div>
+
+  <div class="bar">
+    <button class="btn pri" id="run">Run today's follow-up</button>
+    <button class="btn" id="reset">Reset demo</button>
+    <span class="muted small">Tip: click "client sends it" next to a missing document, then run the follow-up again.</span>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h2>Clients</h2><div id="clients"></div></div>
+    <div>
+      <div class="card" style="margin-bottom:18px"><h2>Drafted reminders</h2><div id="mails" class="muted small">Press "Run today's follow-up" to draft today's emails.</div></div>
+      <div class="card"><h2>Activity log</h2><ul id="log"></ul></div>
+    </div>
+  </div>
+
+  <p class="muted small" style="margin-top:22px">In a real setup the reminders go out from your own mailbox, uploads land in your existing folders or practice software, and the rules (what each client owes, when to chase, when to stop and hand over to a person) are yours. Reminders are drafted from templates you approve.</p>
+</div>
+<script>
+const SEED = [
+  {name:"Northgate Bakery", contact:"Priya", due:-6, sent:2, docs:{"Bank statement (checking)":true,"Credit card statement":false,"Payroll summary":false,"Sales tax report":true}},
+  {name:"Halden Landscaping", contact:"Marcus", due:-2, sent:1, docs:{"Bank statement (checking)":false,"Receipts over $75":false,"Loan statement":true}},
+  {name:"Brightline Physio", contact:"Elena", due:3, sent:0, docs:{"Bank statement (checking)":false,"Merchant processor report":false,"Payroll summary":true}},
+  {name:"Oak & Iron Furniture", contact:"Tom", due:-11, sent:3, docs:{"Bank statement (checking)":true,"Inventory count":false,"Credit card statement":true}},
+  {name:"Juniper Yoga Studio", contact:"Sam", due:-1, sent:1, docs:{"Bank statement (checking)":true,"Merchant processor report":true}},
+];
+const MAX_AUTO = 3;
+let clients, logN;
+const $ = id => document.getElementById(id);
+const missing = c => Object.keys(c.docs).filter(d => !c.docs[d]);
+function log(t){ const li=document.createElement("li"); li.textContent=t; $("log").prepend(li); }
+function status(c){
+  const m = missing(c).length;
+  if(!m) return ['ok','complete'];
+  if(c.sent >= MAX_AUTO) return ['late','needs a person'];
+  if(c.due < 0) return ['late', Math.abs(c.due)+' days overdue'];
+  return ['due','due in '+c.due+' days'];
+}
+function render(){
+  $("clients").innerHTML = clients.map((c,i) => {
+    const [cls,txt] = status(c);
+    return `<div class="client"><header><h3>${c.name}</h3><span class="tag ${cls}">${txt}</span></header>
+      <div class="muted small">Contact: ${c.contact} · reminders sent: ${c.sent}</div>
+      <ul class="docs">${Object.keys(c.docs).map(d => c.docs[d]
+        ? `<li><span class="got">✓ ${d}</span><span class="muted small">filed</span></li>`
+        : `<li><span class="miss">✗ ${d}</span><button class="link" data-c="${i}" data-d="${d}">client sends it</button></li>`).join("")}</ul></div>`;
+  }).join("");
+  $("sClients").textContent = clients.length;
+  $("sMissing").textContent = clients.reduce((n,c) => n + missing(c).length, 0);
+  $("sDone").textContent = clients.filter(c => !missing(c).length).length;
+  $("sEsc").textContent = clients.filter(c => missing(c).length && c.sent >= MAX_AUTO).length;
+}
+function fileName(c,d){ return "2026-11_" + c.name.replace(/[^A-Za-z]+/g,"") + "_" + d.replace(/\(.*?\)/g,"").replace(/[^A-Za-z0-9]+/g,"") + ".pdf"; }
+function draft(c){
+  const m = missing(c), list = m.map(d => "  • " + d).join("\n");
+  const n = c.sent + 1;
+  const open = n === 1 ? `Hi ${c.contact},\n\nTo close November for ${c.name} we still need:`
+    : n === 2 ? `Hi ${c.contact},\n\nA quick follow-up — thank you for what you have sent so far. We are only missing:`
+    : `Hi ${c.contact},\n\nWe cannot finish November for ${c.name} without the items below, and your reports will be late if we do not have them this week:`;
+  const close = n < 3 ? `You can reply to this email with the files attached, or use your upload link.\n\nThank you,\nCalder & Finch Bookkeeping`
+    : `If something is holding this up, reply and tell us — we will call you to sort it out.\n\nThank you,\nCalder & Finch Bookkeeping`;
+  return {subject: (n===1?"":"Reminder "+(n-1)+": ") + `${m.length} document${m.length>1?"s":""} needed to close November — ${c.name}`, body: `${open}\n\n${list}\n\n${close}`};
+}
+function run(){
+  const out = [];
+  clients.forEach(c => {
+    const m = missing(c);
+    if(!m.length) return;
+    if(c.sent >= MAX_AUTO){ out.push(`<div class="mail"><div class="h"><b>No email sent — ${c.name}</b></div><pre>${MAX_AUTO} reminders already sent without a result. Flagged for a personal call by the account manager. Still missing: ${m.join(", ")}.</pre></div>`); log(`${c.name}: escalated to a person (no more automatic emails)`); return; }
+    if(c.due > 2){ log(`${c.name}: not chased yet (due in ${c.due} days)`); return; }
+    const d = draft(c);
+    out.push(`<div class="mail"><div class="h"><b>To:</b> ${c.contact} · ${c.name}<br><b>Subject:</b> ${d.subject}</div><pre>${d.body}</pre></div>`);
+    c.sent++; log(`${c.name}: reminder ${c.sent} drafted for ${m.length} missing item(s)`);
+  });
+  clients.forEach(c => c.due--); $("run").textContent = "Run the next day's follow-up";
+  $("mails").className = ""; $("mails").innerHTML = out.join("") || '<span class="muted small">Nothing to send today — everything due has arrived.</span>';
+  render();
+}
+function reset(){ clients = JSON.parse(JSON.stringify(SEED)); $("log").innerHTML=""; $("run").textContent="Run today's follow-up"; $("mails").className="muted small"; $("mails").textContent='Press "Run today\'s follow-up" to draft today\'s emails.'; render(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("button.link"); if(!b) return;
+  const c = clients[+b.dataset.c], d = b.dataset.d; c.docs[d] = true;
+  log(`${c.name}: received "${d}" → filed as ${fileName(c,d)}` + (missing(c).length ? "" : " — client complete, reminders stopped"));
+  render();
+});
+$("run").onclick = run; $("reset").onclick = reset; reset();
+</script>
+</body>
+</html>
